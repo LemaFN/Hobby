@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motorlabor – Verbrennungsmotoren</title>
+<style>
+:root{--ink:#1b1e2b;--ink2:#4a5068;--paper:#fbf8f2;--card:#fff;--line:#e4ded2;--grid:#efe9dd;
+ --heat:#ff5a1f;--heat2:#ffb020;--cold:#2c6bed;--ok:#1f9d55;--bad:#d63649;--acc:#e8590c;--r:18px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.wrap{max-width:1320px;margin:auto;padding:22px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--heat2);outline-offset:2px}
+.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin:6px 0 20px}
+.mark{width:74px;height:74px;flex:none}
+.hero h1{margin:0;font-size:46px;line-height:1;letter-spacing:-1px}
+.hero h1 span{color:var(--acc)}
+.hero p{margin:6px 0 0;color:var(--ink2);font-size:18px;max-width:720px}
+.formula-badge{margin-left:auto;background:var(--ink);color:#fff;border-radius:16px;padding:12px 20px;font-size:24px;font-weight:800;white-space:nowrap}
+.formula-badge i{font-style:normal;color:#ffc078}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 3px;font-size:.92em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px 2px}.fr>span:last-child{padding:2px 4px 0}
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:16px;align-items:start}
+.lab>*{min-width:0}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 2px 0 var(--line)}
+.panel h2{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink2)}
+.panel h2 b{color:var(--ink)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px}
+.modes button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;font-weight:700;font-size:14px;line-height:1.2}
+.modes button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;font-size:14px;font-weight:700;line-height:1.2}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:#fff4e6;box-shadow:inset 0 0 0 1px var(--acc)}
+.ctl{margin:12px 0}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl label,.ctl .lbl{font-weight:700}
+.ctl .hint{font-size:13px;color:var(--ink2)}
+input[type=range]{width:100%;accent-color:var(--acc);margin:6px 0 0}
+input:disabled,.seg button:disabled,.btn:disabled{opacity:.5;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{border:1.5px solid var(--ink);background:#fff;border-radius:12px;padding:9px 14px;font-weight:700}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.small{font-size:13px;color:var(--ink2)}
+.steps{display:grid;gap:5px;margin-top:8px}
+.steps div{display:flex;gap:8px;align-items:center;font-size:14px;padding:5px 8px;border-radius:9px;background:#f6f2ea}
+.steps div i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#adb5bd;color:#fff;font-style:normal;font-weight:800;font-size:12px;flex:none}
+.steps div.on{background:#fff4e6;box-shadow:inset 0 0 0 1.5px var(--acc)}.steps div.on i{background:var(--acc)}
+.stage svg{display:block;width:100%;height:auto}
+.scene-wrap{border-radius:14px;overflow:hidden;background:#fff;scroll-margin-top:10px}
+.hud{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.chip{background:#f4efe6;border-radius:12px;padding:8px 12px;min-width:100px;flex:1}
+.chip small{display:block;font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:1px}
+.chip b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.status{border-radius:12px;padding:11px 14px;background:#eef3ff;border-left:5px solid var(--cold);margin:10px 0 0;min-height:48px}
+.status.good{background:#eaf7ef;border-left-color:var(--ok)}
+.status.warn{background:#fff1e8;border-left-color:var(--heat)}
+.chart-head{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;flex-wrap:wrap}
+.chart-head h3{margin:0;font-size:16px}
+.info .live{background:#fff4e6;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.7;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.defs{font-size:14px;line-height:1.55;background:#f6f2ea;border-radius:12px;padding:10px 12px}
+.defs+.defs{margin-top:12px}
+.defs ul{margin:4px 0 0;padding-left:18px}
+.machines{display:grid;gap:8px;margin-top:6px}
+.machines div{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:center;font-size:13.5px}
+.machines svg{width:54px;height:40px}
+.missions{margin-top:34px}
+.missions-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.missions-head h2{font-size:32px;margin:0;letter-spacing:-.5px}
+.progress{display:flex;gap:6px;align-items:center;font-weight:800;flex-wrap:wrap}
+.progress i{width:22px;height:22px;border-radius:50%;background:#e8e1d3;display:inline-block}
+.progress i.on{background:var(--ok)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-top:16px}
+.mission{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;position:relative}
+.mission.done{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.mission .num{position:absolute;top:-12px;left:16px;background:var(--ink);color:#fff;border-radius:10px;padding:2px 10px;font-weight:800;font-size:14px}
+.mission.done .num{background:var(--ok)}
+.mission h3{margin:6px 0 0;font-size:19px}
+.mission p{margin:0}
+.mission .q{font-weight:700}
+.opts label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ans input{width:120px;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px}
+.fb{min-height:24px;font-size:15px}
+.fb.ok{color:var(--ok);font-weight:700}.fb.no{color:var(--bad);font-weight:700}
+footer{margin:34px 0 10px;color:var(--ink2);font-size:13.5px;max-width:1000px}
+#livebar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:#1b1e2b;color:#fff;padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px;align-items:center;box-shadow:0 -4px 16px #0003}
+#livebar div{flex:1;min-width:0;line-height:1.15}
+#livebar small{display:block;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:1px}
+#livebar b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#livebar button{flex:none;border:0;border-radius:10px;padding:9px 12px;font-weight:800;background:#3a3f55;color:#fff}
+@media(max-width:1180px){.lab{grid-template-columns:290px minmax(0,1fr)}.info-panel{grid-column:1/-1}}
+@media(max-width:380px){#livebar{gap:6px;padding-left:8px;padding-right:8px}#livebar b{font-size:13.5px}#livebar small{font-size:10px}}
+@media(max-width:820px){.missions-head h2{font-size:26px}.missions-head>div{min-width:0}body.live #livebar{display:flex}body.live{padding-bottom:70px}
+ .lab{grid-template-columns:1fr}.hero h1{font-size:36px}.formula-badge{margin-left:0;font-size:19px}.mgrid{grid-template-columns:1fr}.wrap{padding:14px}}
+.ctl .row b{white-space:nowrap}
+.seg small{font-weight:500;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <svg class="mark" viewBox="0 0 74 74" aria-hidden="true">
+  <rect x="2" y="2" width="70" height="70" rx="18" fill="#1b1e2b"/>
+  <path d="M24 14 h26 v34 h-26z" fill="none" stroke="#ced4da" stroke-width="3"/>
+  <rect x="26" y="16" width="22" height="12" fill="#ff922b"/><path d="M37 16 l-3 6 h6z" fill="#ffe066"/>
+  <rect x="26" y="28" width="22" height="9" rx="2" fill="#adb5bd"/>
+  <path d="M37 34 L44 56" stroke="#adb5bd" stroke-width="4"/><circle cx="37" cy="58" r="8" fill="none" stroke="#868e96" stroke-width="3"/>
+ </svg>
+ <div>
+  <h1>Motor<span>labor</span></h1>
+  <p>Schau in einen Viertaktmotor hinein: Ansaugen, Verdichten, Arbeiten, Ausstoßen. Vergleiche Otto- und Dieselmotor und verfolge, wohin die Energie aus dem Kraftstoff fließt.</p>
+ </div>
+ <div class="formula-badge">4 Takte = 2 <i>Umdrehungen</i></div>
+</header>
+
+<main class="lab" id="lab">
+ <aside class="panel" aria-label="Versuch einstellen">
+  <div class="modes" role="tablist" id="tabs"><button role="tab" data-t="v">Viertaktmotor</button><button role="tab" data-t="e">Energiefluss</button></div>
+  <h2><b>1</b> · Motor</h2>
+  <div class="seg" id="typ"><button data-m="o">Ottomotor<br><small>Benzin</small></button><button data-m="d">Dieselmotor<br><small>Diesel</small></button></div>
+  <div id="ctlV">
+   <h2 style="margin-top:16px"><b>2</b> · Ablauf</h2>
+   <div class="ctl"><div class="row"><label for="rpm">Drehzahl in Zeitlupe</label><b id="rpmv"></b></div><input type="range" id="rpm" min="4" max="120" step="1">
+    <div class="hint">Ein echter Automotor dreht sich 800- bis 6000-mal pro Minute.</div></div>
+   <div class="btns"><button class="btn" id="pause">❚❚ Pause</button><button class="btn" id="next">⏭ Nächster Schritt</button></div>
+   <div class="hint" style="margin-top:6px">Jeder Klick dreht die Kurbelwelle um eine Vierteldrehung weiter.</div>
+   <h2 style="margin-top:18px"><b>3</b> · Die vier Takte</h2>
+   <div class="steps" id="steps"></div>
+  </div>
+  <div id="ctlE" hidden>
+   <h2 style="margin-top:16px"><b>2</b> · Fahrsituation</h2>
+   <div class="seg" id="sit"><button data-s="b">günstigster Betrieb</button><button data-s="s">Stadtverkehr</button></div>
+   <p class="small">Im Stadtverkehr läuft der Motor oft mit wenig Last, steht im Leerlauf an der Ampel oder ist noch kalt. Dann wird ein noch kleinerer Teil der Energie genutzt.</p>
+  </div>
+ </aside>
+
+ <section class="panel stage" aria-label="Labor">
+  <div class="scene-wrap"><svg id="scene" viewBox="0 0 640 420" role="img" aria-label="Schnitt durch einen Viertaktmotor"></svg></div>
+  <div class="hud" id="hud"></div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="chart-head"><h3 id="ctitle"></h3><span class="small" id="csub"></span></div>
+  <svg id="chart" viewBox="0 0 640 220" role="img" aria-label="Diagramm"></svg>
+ </section>
+
+ <aside class="panel info-panel info" aria-label="Erklärung">
+  <h2><b>4</b> · Erklärung</h2>
+  <div class="live" id="live"></div>
+  <div id="defsV"></div>
+  <div id="defsE" hidden></div>
+ </aside>
+</main>
+
+<div id="livebar"><div><small id="lb1l"></small><b id="lb1">–</b></div><div><small id="lb2l"></small><b id="lb2">–</b></div><div><small id="lb3l"></small><b id="lb3">–</b></div><button id="lview" aria-label="Zum Versuch springen">▲</button></div>
+
+<section class="missions" id="missions">
+ <div class="missions-head">
+  <div><h2>Forschungsaufträge</h2><p class="small" style="margin:4px 0 0;font-size:15px">Erst vermuten, dann im Labor ausprobieren, dann prüfen. „Im Labor ausprobieren“ stellt den Versuch automatisch ein.</p></div>
+  <div class="progress" id="progress" aria-live="polite"></div>
+ </div>
+ <div class="mgrid" id="mgrid"></div>
+</section>
+
+<footer>
+ <b>Modell Viertaktmotor:</b> ein Zylinder mit 8 cm Bohrung und 8 cm Hub. Beim Verdichten wird das Volumen beim Ottomotor auf ein Zehntel, beim Dieselmotor auf ein Zwanzigstel verkleinert. Druck und Temperatur sind mit einem vereinfachten Modell berechnet (Verdichtung und Ausdehnung ohne Wärmeaustausch, Verbrennung in wenigen Grad Kurbelwinkel) und geben typische Größenordnungen an; Ventilzeiten sind vereinfacht (Ventile öffnen und schließen genau in den Totpunkten). Die Drehzahl ist stark verlangsamt.<br>
+ <b>Modell Energiefluss:</b> gerundete Richtwerte für moderne Pkw-Motoren; einzelne Motoren und Fahrsituationen weichen davon ab. Offline nutzbar, keine Anmeldung erforderlich.
+</footer>
+</div>
+
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const fmt=(v,d=1)=>{let s=Number(v).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});if(/^-0(,0+)?$/.test(s))s=s.slice(1);return s.replace('-','−')};
+const parse=s=>{const t=String(s).trim().replace(/\s/g,'').replace('−','-').replace(',','.');return /^[-+]?\d*\.?\d+$/.test(t)?Number(t):NaN};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const narrowScreen=()=>window.innerWidth<=820;
+const toScene=()=>{if(narrowScreen())document.querySelector('.scene-wrap').scrollIntoView({behavior:'smooth',block:'start'})};
+const el=(tag,a,p)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const txt=(p,x,y,t,a={})=>{const e=el('text',{x,y,'font-size':13,fill:'#4a5068',...a},p);e.textContent=t;return e};
+function setStatus(t,c){const s=$('status');s.className='status'+(c?' '+c:'');s.innerHTML=t}
+
+/* ======================= Modell ======================= */
+const Rk=50,Lk=160,CY=345,PT=35; // Kurbelradius, Pleuellänge, Kurbelwellenmitte, Kolbenbolzen unter Kolbenboden (px; 50 px = 4 cm)
+const MOT={
+ o:{n:'Ottomotor',f:'Benzin',eps:10,k:1.3,p1:.9,T1:330,lam:3.6,w0:358,w1:370,pmax:70},
+ d:{n:'Dieselmotor',f:'Diesel',eps:20,k:1.37,p1:1,T1:360,lam:2.8,w0:355,w1:385,pmax:110}};
+const V={m:'o',phi:30,rpm:20,paused:false,target:null,t:0,mix:[],ex:[]};
+const RX=Array.from({length:40},()=>Math.random()),RY=Array.from({length:40},()=>Math.random());
+const sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const sOf=ph=>{const t=ph*Math.PI/180;return Rk*(1-Math.cos(t))+Lk-Math.sqrt(Lk*Lk-(Rk*Math.sin(t))**2)};
+const hcOf=m=>2*Rk/(MOT[m].eps-1);
+function gas(m,ph){ // Druck (bar) und Temperatur (K) bei Kurbelwinkel ph (0…720)
+ const M=MOT[m],hc=hcOf(m),V1=hc+2*Rk,Vv=hc+sOf(ph%360);
+ const pe=M.lam*M.p1*(V1/hc)**M.k*(hc/Vv)**M.k;
+ let p;
+ if(ph<180)p=M.p1;
+ else if(ph<540){const pc=M.p1*(V1/Vv)**M.k,x=sm((ph-M.w0)/(M.w1-M.w0));p=pc*(1-x)+pe*x}
+ else{const pe540=M.lam*M.p1*(V1/hc)**M.k*(hc/V1)**M.k;p=1.1+(pe540*(Vv>0?1:1)-1.1)*Math.exp(-(ph-540)/7)}
+ let T;
+ if(ph<180)T=M.T1;else if(ph<540)T=M.T1*p*Vv/(M.p1*V1);else{const Te=M.T1*(M.lam*M.p1*(V1/hc)**M.k*(hc/V1)**M.k)*V1/(M.p1*V1);T=Te*(.62+.38*Math.exp(-(ph-540)/12))}
+ return {p,T,burn:ph>=M.w0&&ph<540?sm((ph-M.w0)/(M.w1-M.w0)):0}
+}
+const takt=ph=>Math.floor((ph%720)/180); // 0..3
+const TN=['Ansaugen','Verdichten','Arbeitstakt','Ausstoßen'];
+const inOpen=ph=>ph<180?Math.sin(ph*Math.PI/180):0;
+const exOpen=ph=>ph>=540?Math.sin((ph-540)*Math.PI/180):0;
+
+function stepV(dt){
+ V.t+=dt;
+ const w=V.rpm*6; // Grad pro Sekunde
+ let d=w*dt;
+ if(V.paused){if(V.target==null)return;d=Math.max(w,120)*dt;if(V.phi+d>=V.target){d=V.target-V.phi;V.target=null}}
+ V.phi+=d;if(V.phi>=720){V.phi-=720;if(V.target!=null)V.target-=720}
+ const ph=V.phi;
+ // Frischladung (Teilchen) und Abgas
+ if(ph<180&&Math.random()<dt*(10+V.rpm/3))V.mix.push({x:rnd(-1,1),y:0,u:0});
+ V.mix.forEach(q=>q.u+=dt*(.6+V.rpm/60));V.mix=V.mix.filter(q=>q.u<1.2);
+ if(ph>=540&&Math.random()<dt*(8+V.rpm/3))V.ex.push({x:0,y:0,r:3,o:.7});
+ V.ex.forEach(q=>{q.x+=(40+V.rpm)*dt;q.y-=rnd(-6,10)*dt;q.r+=6*dt;q.o-=.35*dt});V.ex=V.ex.filter(q=>q.o>0);
+}
+function drawSceneV(){
+ const sv=$('scene');sv.innerHTML='';
+ const N=sv.clientWidth>0&&sv.clientWidth<520,sc=N?.62:1,W=N?400:640,H=Math.round(420*sc);
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ el('rect',{x:0,y:0,width:W,height:H,fill:'#fbfaf7'},sv);
+ const g=el('g',{transform:`scale(${sc})`},sv),FS=N?18:12;
+ const lab=(x,y,t,o={},mob=true)=>{if(N&&!mob)return;return txt(g,x,y,t,Object.assign({'font-size':FS,'font-weight':700,fill:'#343a40','text-anchor':'middle'},o))};
+ const M=MOT[V.m],ph=V.phi,tk=takt(ph),G=gas(V.m,ph),hc=hcOf(V.m)*1;
+ const th=ph*Math.PI/180,pinX=260+Rk*Math.sin(th),pinY=CY-Rk*Math.cos(th);
+ const smY=CY-Rk*Math.cos(th)-Math.sqrt(Lk*Lk-(Rk*Math.sin(th))**2); // Kolbenbolzen
+ const ptop=smY-PT,tdc=CY-Rk-Lk-PT,ctop=tdc-hc; // Kolbenoberkante, OT, Brennraumdecke
+ const bl=210,br=310;
+ // Gasfarbe
+ const tc=G.T-273.15;
+ let gc;
+ if(tk===0)gc=V.m==='o'?'#c3fae8':'#d0ebff';
+ else if(tk===1){const u=clamp((tc-60)/760,0,1);gc=V.m==='o'?`rgb(${Math.round(195+60*u)},${Math.round(250-60*u)},${Math.round(232-120*u)})`:`rgb(${Math.round(208+47*u)},${Math.round(235-60*u)},${Math.round(255-150*u)})`}
+ else if(tk===2){const u=clamp((tc-200)/1800,0,1);gc=`rgb(255,${Math.round(200-110*u)},${Math.round(150-120*u)})`}
+ else{const u=clamp((ph-540)/180,0,1);gc=`rgb(${Math.round(240-60*u)},${Math.round(190-10*u)},${Math.round(170+0*u)})`}
+ // Kurbelgehäuse
+ el('path',{d:`M180 ${ctop+150} L180 300 Q180 418 260 418 Q340 418 340 300 L340 ${ctop+150}`,fill:'#e9ecef',stroke:'#adb5bd','stroke-width':2},g);
+ // Zylinder
+ el('rect',{x:bl,y:ctop,width:br-bl,height:ptop-ctop,fill:gc},g);
+ if(G.burn>0&&G.burn<1||(tk===2&&ph<M.w1+8)){const u=G.burn;el('ellipse',{cx:260,cy:ctop+(ptop-ctop)/2,rx:20+40*u,ry:Math.max(4,(ptop-ctop)/2*(.4+.6*u)),fill:'#ffe066',opacity:.75*(1-u*.6)},g)}
+ // Frischladung-Teilchen
+ if(tk<=1){const n=V.m==='o'?18:14;for(let i=0;i<n;i++){const x=bl+8+RX[i]*84,y=ctop+4+((RY[i]*Math.max(6,ptop-ctop-8)+(tk===0?V.t*25*(1+RX[i]):0))%Math.max(6,ptop-ctop-8));if(y<ptop-3)el('circle',{cx:x,cy:y,r:2.6,fill:V.m==='o'&&i%3===0?'#2b8a3e':'#4dabf7',opacity:.8},g)}}
+ // Abgas im Zylinder
+ if(tk>=2){for(let i=0;i<14;i++){const x=bl+8+RX[i+20]*84,y=ctop+4+RY[i+20]*Math.max(6,ptop-ctop-8);if(y<ptop-3)el('circle',{cx:x,cy:y,r:2.6,fill:tk===3?'#868e96':'#c92a2a',opacity:.7},g)}}
+ // Zylinderwände mit Kühlmantel
+ el('rect',{x:186,y:ctop-2,width:24,height:CY-Rk-ctop-22+2,fill:'#a5d8ff',stroke:'#74c0fc'},g);el('rect',{x:310,y:ctop-2,width:24,height:CY-Rk-ctop-22+2,fill:'#a5d8ff',stroke:'#74c0fc'},g);
+ el('rect',{x:180,y:ctop-2,width:6,height:CY-Rk-ctop-20,fill:'#868e96'},g);el('rect',{x:334,y:ctop-2,width:6,height:CY-Rk-ctop-20,fill:'#868e96'},g);
+ el('rect',{x:204,y:ctop-2,width:6,height:CY-Rk-ctop-20,fill:'#495057'},g);el('rect',{x:310,y:ctop-2,width:6,height:CY-Rk-ctop-20,fill:'#495057'},g);
+ // Zylinderkopf mit Kanälen
+ const hy=ctop-58;
+ el('rect',{x:150,y:hy,width:220,height:58,fill:'#868e96',stroke:'#495057','stroke-width':2},g);
+ const vi=inOpen(ph)*14,ve=exOpen(ph)*14;
+ // Einlasskanal
+ const inP=`M100 ${hy+14} H200 Q228 ${hy+14} 230 ${ctop-6}`,exP=`M290 ${ctop-6} Q292 ${hy+14} 320 ${hy+14} H420`;
+ el('path',{d:`M100 ${hy+4} H198 Q218 ${hy+4} 220 ${ctop} H240 Q238 ${hy+24} 206 ${hy+26} H100Z`,fill:tk===0?(V.m==='o'?'#c3fae8':'#d0ebff'):'#dee2e6',stroke:'#495057'},g);
+ el('path',{d:`M420 ${hy+4} H322 Q302 ${hy+4} 300 ${ctop} H280 Q282 ${hy+24} 314 ${hy+26} H420Z`,fill:tk===3?'#ced4da':'#dee2e6',stroke:'#495057'},g);
+ if(vi>1)el('path',{d:inP,stroke:'#1c7ed6','stroke-width':2.5,fill:'none','stroke-dasharray':'5 7','stroke-dashoffset':-V.t*40},g);
+ if(ve>1)el('path',{d:exP,stroke:'#495057','stroke-width':2.5,fill:'none','stroke-dasharray':'5 7','stroke-dashoffset':-V.t*40},g);
+ // Ventile
+ [[230,vi,'#2f9e44'],[290,ve,'#c92a2a']].forEach(([x,l,c])=>{
+  el('rect',{x:x-3,y:hy-34,width:6,height:ctop-hy+34+l-4,fill:'#adb5bd',stroke:'#868e96'},g);
+  el('path',{d:`M${x-13} ${ctop+l} L${x+13} ${ctop+l} L${x+4} ${ctop+l-6} L${x-4} ${ctop+l-6}Z`,fill:'#495057'},g);
+  let sp=`M${x-9} ${hy-30}`;for(let k=0;k<6;k++)sp+=` L${x+(k%2?-9:9)} ${hy-30+(k+1)*(20+l*.0)/6}`;
+  el('path',{d:sp,stroke:'#495057','stroke-width':2,fill:'none'},g);
+  el('rect',{x:x-11,y:hy-36,width:22,height:5,rx:2,fill:l>1?c:'#495057'},g)});
+ // Nockenwelle (angedeutet)
+ // Zündkerze bzw. Einspritzdüse
+ if(V.m==='o'){el('rect',{x:254,y:hy-30,width:12,height:30,rx:3,fill:'#f8f9fa',stroke:'#868e96'},g);el('rect',{x:256,y:hy,width:8,height:58-2,fill:'#adb5bd'},g);
+  el('path',{d:`M258 ${ctop-2} v4 h6`,stroke:'#343a40','stroke-width':2,fill:'none'},g);
+  if(ph>=M.w0-2&&ph<M.w0+8){for(let k=0;k<7;k++){const a=k*Math.PI/3.5;el('line',{x1:261,y1:ctop+3,x2:261+Math.cos(a)*14,y2:ctop+3+Math.sin(a)*10,stroke:'#fab005','stroke-width':2.5},g)}el('circle',{cx:261,cy:ctop+3,r:5,fill:'#fff3bf'},g)}}
+ else{el('rect',{x:253,y:hy-34,width:14,height:34,rx:3,fill:'#495057'},g);el('rect',{x:256,y:hy,width:8,height:58-2,fill:'#343a40'},g);
+  if(ph>=M.w0-4&&ph<M.w0+22){const L2=Math.min(ptop-ctop-2,10+ (ph-M.w0+4)*1.5);for(let k=-2;k<=2;k++)el('line',{x1:260,y1:ctop,x2:260+k*L2*.45,y2:ctop+L2,stroke:'#f08c00','stroke-width':2,'stroke-dasharray':'2 3'},g)}}
+ // Abgaswolke
+ V.ex.forEach(q=>el('circle',{cx:420+q.x,cy:hy+15+q.y,r:q.r,fill:'#868e96',opacity:q.o},g));
+ // Ansaugpfeil Kraftstoff (Otto)
+ if(V.m==='o'){el('path',{d:`M150 ${hy-6} v10`,stroke:'#2b8a3e','stroke-width':3},g);el('rect',{x:144,y:hy-18,width:12,height:12,rx:2,fill:'#2b8a3e'},g);if(vi>1)for(let k=0;k<3;k++)el('circle',{cx:150+rnd(-4,4),cy:hy+10+k*4,r:1.6,fill:'#2b8a3e'},g)}
+ // Kolben
+ el('rect',{x:bl+1,y:ptop,width:br-bl-2,height:60,rx:4,fill:'#adb5bd',stroke:'#495057','stroke-width':1.5},g);
+ [8,15,22].forEach(d=>el('line',{x1:bl+1,x2:br-1,y1:ptop+d,y2:ptop+d,stroke:'#495057','stroke-width':1.2},g));
+ el('circle',{cx:260,cy:smY,r:7,fill:'#495057'},g);
+ // Pleuel und Kurbelwelle
+ const cw=th+Math.PI;el('path',{d:`M${260+Math.sin(cw-0.9)*36} ${CY-Math.cos(cw-.9)*36} A36 36 0 0 1 ${260+Math.sin(cw+.9)*36} ${CY-Math.cos(cw+.9)*36} L260 ${CY}Z`,fill:'#495057'},g);
+ el('line',{x1:260,y1:CY,x2:pinX,y2:pinY,stroke:'#868e96','stroke-width':16,'stroke-linecap':'round'},g);
+ el('line',{x1:260,y1:smY,x2:pinX,y2:pinY,stroke:'#343a40','stroke-width':12,'stroke-linecap':'round'},g);
+ el('circle',{cx:260,cy:CY,r:9,fill:'#212529'},g);el('circle',{cx:pinX,cy:pinY,r:6,fill:'#e8590c'},g);
+ el('circle',{cx:260,cy:CY,r:Rk,fill:'none',stroke:'#adb5bd','stroke-dasharray':'3 4'},g);
+ // OT / UT Markierung
+ [[tdc,'OT'],[tdc+2*Rk,'UT']].forEach(([y,t])=>{el('line',{x1:340,x2:352,y1:y,y2:y,stroke:'#e8590c','stroke-width':2},g);lab(356,y+4,t,{'text-anchor':'start','font-size':N?16:11,fill:'#e8590c'})});
+ // Beschriftungen
+ lab(100,hy+44,'Einlass',{'text-anchor':'start','font-size':N?16:11,fill:'#2b8a3e'});
+ lab(420,hy-2,'Auslass',{'text-anchor':'end','font-size':N?16:11,fill:'#c92a2a'});
+ lab(V.m==='o'?140:260,V.m==='o'?hy-8:hy-40,V.m==='o'?'Kraftstoff':'Einspritzdüse',{'font-size':N?15:10.5,'text-anchor':V.m==='o'?'end':'middle'},!N||V.m!=='o');
+ if(V.m==='o')lab(272,hy-34,'Zündkerze',{'font-size':N?15:10.5,'text-anchor':'start'});
+ lab(100,ctop+80,'Zylinder',{'text-anchor':'start'},!N);lab(100,ctop+96,'mit Kühlwasser',{'text-anchor':'start','font-size':10.5,fill:'#1971c2'},!N);
+ lab(150,CY+4,'Kurbelwelle',{'text-anchor':'end'});lab(N?178:174,ctop+(ptop-ctop)/2+5,'',{});
+ // Rechte Spalte: Takte
+ const rx=N?446:450;
+ if(!N){TN.forEach((t,i)=>{const y=40+i*44,on=i===tk;el('rect',{x:rx,y,width:170,height:36,rx:9,fill:on?'#fff4e6':'#f6f2ea',stroke:on?'#e8590c':'none','stroke-width':2},g);
+  el('circle',{cx:rx+18,cy:y+18,r:11,fill:on?'#e8590c':'#adb5bd'},g);lab(rx+18,y+22.5,String(i+1),{fill:'#fff','font-size':12});lab(rx+36,y+23,t,{'text-anchor':'start','font-size':13,fill:on?'#1b1e2b':'#868e96'})})}
+ const vy0=N?28:228;
+ const vline=(y,t,o)=>{el('circle',{cx:rx+8,cy:y-4,r:6,fill:o?'#2f9e44':'#c92a2a'},g);lab(rx+20,y,`${t}: ${o?'offen':'zu'}`,{'text-anchor':'start','font-size':N?17:12})};
+ if(N)lab(rx,vy0-6,`${tk+1}. ${TN[tk]}`,{'text-anchor':'start','font-size':21,fill:'#e8590c','font-weight':800});
+ vline(vy0+(N?24:0),'Einlassventil',inOpen(ph)>0.02);vline(vy0+(N?50:20),'Auslassventil',exOpen(ph)>0.02);
+ const gy=N?vy0+84:vy0+54;
+ lab(rx,gy,'Druck im Zylinder',{'text-anchor':'start','font-size':N?16:11,fill:'#868e96'});lab(rx,gy+(N?26:20),`${fmt(G.p,1)} bar`,{'text-anchor':'start','font-size':N?24:18,'font-weight':800,fill:'#1b1e2b'});
+ lab(rx,gy+(N?54:44),'Temperatur im Zylinder',{'text-anchor':'start','font-size':N?16:11,fill:'#868e96'});lab(rx,gy+(N?80:64),`${fmt(tc,0)} °C`,{'text-anchor':'start','font-size':N?24:18,'font-weight':800,fill:'#1b1e2b'});
+ lab(rx,gy+(N?108:88),'Kurbelwelle',{'text-anchor':'start','font-size':N?16:11,fill:'#868e96'});lab(rx,gy+(N?134:108),`${ph<360?'1.':'2.'} Umdrehung`,{'text-anchor':'start','font-size':N?20:15,'font-weight':800,fill:'#1b1e2b'});
+}
+function drawChartV(){
+ const sv=$('chart');sv.innerHTML='';
+ const cw=sv.clientWidth||640,N=cw<520,W=N?Math.max(300,Math.round(cw)):640,H=N?230:220;
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const L=N?34:46,R=W-10,T=14,B=H-(N?44:40),M=MOT[V.m],pm=M.pmax;
+ const X=ph=>L+(R-L)*ph/720,Y=p=>B-(B-T)*p/pm;
+ TN.forEach((t,i)=>{el('rect',{x:X(i*180),y:T,width:X(180)-L,height:B-T,fill:i===takt(V.phi)?'#fff4e6':i%2?'#faf8f4':'#fff'},sv);
+  txt(sv,X(i*180+90),B+16,N?`${i+1}. Takt`:`${i+1}. ${t}`,{'text-anchor':'middle','font-size':N?11:12,'font-weight':700,fill:'#495057'})});
+ const step=pm>80?20:10;
+ for(let p=0;p<=pm;p+=step){el('line',{x1:L,x2:R,y1:Y(p),y2:Y(p),stroke:'#ece6da'},sv);txt(sv,L-5,Y(p)+4,String(p),{'text-anchor':'end','font-size':11,fill:'#868e96'})}
+ txt(sv,4,T-2,'bar',{'font-size':11,fill:'#868e96'});
+ const other=V.m==='o'?'d':'o';
+ let po='',pc='';for(let ph=0;ph<=720;ph+=2){const a=gas(other,ph),b=gas(V.m,ph);po+=(ph?'L':'M')+X(ph).toFixed(1)+' '+Y(Math.min(a.p,pm)).toFixed(1);pc+=(ph?'L':'M')+X(ph).toFixed(1)+' '+Y(b.p).toFixed(1)}
+ el('path',{d:po,stroke:'#adb5bd','stroke-width':1.5,fill:'none','stroke-dasharray':'4 3'},sv);
+ el('path',{d:pc,stroke:'#e8590c','stroke-width':2.5,fill:'none'},sv);
+ const g=gas(V.m,V.phi);el('line',{x1:X(V.phi),x2:X(V.phi),y1:T,y2:B,stroke:'#1b1e2b','stroke-width':1},sv);el('circle',{cx:X(V.phi),cy:Y(g.p),r:5,fill:'#1b1e2b'},sv);
+ const ly=H-(N?10:8);
+ el('line',{x1:L,x2:L+22,y1:ly-4,y2:ly-4,stroke:'#e8590c','stroke-width':2.5},sv);txt(sv,L+28,ly,MOT[V.m].n,{'font-size':12,fill:'#1b1e2b','font-weight':700});
+ el('line',{x1:L+(N?120:140),x2:L+(N?142:162),y1:ly-4,y2:ly-4,stroke:'#adb5bd','stroke-width':1.5,'stroke-dasharray':'4 3'},sv);txt(sv,L+(N?148:168),ly,MOT[other].n+' zum Vergleich',{'font-size':12,fill:'#868e96'});
+}
+const MSG_V={
+ o0:'<b>1. Takt – Ansaugen:</b> Das Einlassventil ist offen. Der Kolben bewegt sich nach unten und saugt ein <b>Gemisch aus Luft und fein verteiltem Benzin</b> in den Zylinder.',
+ o1:'<b>2. Takt – Verdichten:</b> Beide Ventile sind geschlossen. Der Kolben bewegt sich nach oben und drückt das Gemisch auf etwa ein Zehntel seines Volumens zusammen. Druck und Temperatur steigen. Kurz vor dem oberen Totpunkt zündet die <b>Zündkerze</b> mit einem Funken.',
+ o2:'<b>3. Takt – Arbeitstakt:</b> Das Gemisch verbrennt explosionsartig. Die heißen Verbrennungsgase haben einen sehr hohen Druck und schieben den Kolben nach unten. <b>Nur in diesem Takt verrichtet der Motor Arbeit.</b>',
+ o3:'<b>4. Takt – Ausstoßen:</b> Das Auslassventil ist offen. Der Kolben bewegt sich nach oben und schiebt die Abgase aus dem Zylinder in den Auspuff.',
+ d0:'<b>1. Takt – Ansaugen:</b> Das Einlassventil ist offen. Der Kolben bewegt sich nach unten und saugt <b>nur Luft</b> in den Zylinder.',
+ d1:'<b>2. Takt – Verdichten:</b> Beide Ventile sind geschlossen. Der Kolben drückt die Luft auf etwa ein Zwanzigstel ihres Volumens zusammen. Dabei wird sie sehr heiß. Am oberen Totpunkt spritzt die <b>Einspritzdüse</b> Dieselkraftstoff in die heiße Luft.',
+ d2:'<b>3. Takt – Arbeitstakt:</b> Der Kraftstoff entzündet sich in der heißen Luft von selbst und verbrennt. Die heißen Gase schieben den Kolben nach unten. <b>Nur in diesem Takt verrichtet der Motor Arbeit.</b>',
+ d3:'<b>4. Takt – Ausstoßen:</b> Das Auslassventil ist offen. Der Kolben bewegt sich nach oben und schiebt die Abgase aus dem Zylinder in den Auspuff.'};
+function infoV(){
+ const g=gas(V.m,V.phi),tk=takt(V.phi),tc=g.T-273.15;
+ $('hud').innerHTML=`<div class="chip"><small>Takt</small><b>${tk+1} von 4</b></div><div class="chip"><small>Druck</small><b>${fmt(g.p,1)} bar</b></div><div class="chip"><small>Temperatur</small><b>${fmt(tc,0)} °C</b></div><div class="chip"><small>Kurbelwinkel</small><b>${fmt(V.phi,0)}°</b></div>`;
+ $('lb1').textContent=`${tk+1}. Takt`;$('lb2').textContent=fmt(g.p,1)+' bar';$('lb3').textContent=fmt(tc,0)+' °C';
+ const M=MOT[V.m],hc=hcOf(V.m),V1=hc+2*Rk,mx=gas(V.m,M.w0-1);
+ $('live').innerHTML=`<b>${M.n}</b> (Kraftstoff: ${M.f})<br>Hub: 8 cm · Zeit: ${fmt(V.t,2)} s<br>Ende des Verdichtens: etwa ${fmt(gas(V.m,358).p,0)} bar und ${fmt(gas(V.m,358).T-273.15,0)} °C<br>Höchster Druck beim Verbrennen: etwa ${fmt(Math.max(...Array.from({length:60},(_,i)=>gas(V.m,350+i).p)),0)} bar<br>Verdichtung: Das Volumen wird auf ${fr('1',M.eps)} verkleinert.`;
+ setStatus(MSG_V[V.m+tk],tk===2?'warn':'good');
+ document.querySelectorAll('#steps div').forEach((d,i)=>d.classList.toggle('on',i===tk));
+ document.body.classList.toggle('live',narrowScreen()&&window.scrollY>250);
+}
+function syncV(){
+ document.querySelectorAll('#typ button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===V.m)));
+ $('rpm').value=V.rpm;$('rpmv').textContent=V.rpm+' U/min';
+ $('pause').textContent=V.paused?'▶ Weiter':'❚❚ Pause';
+ $('steps').innerHTML=TN.map((t,i)=>`<div><i>${i+1}</i><span><b>${t}:</b> ${[V.m==='o'?'Gemisch aus Luft und Benzin strömt ein.':'Nur Luft strömt ein.',V.m==='o'?'Gemisch wird verdichtet, die Zündkerze zündet.':'Luft wird stark verdichtet und heiß, Diesel wird eingespritzt.',V.m==='o'?'Verbrennung schiebt den Kolben nach unten.':'Diesel entzündet sich selbst, die Gase schieben den Kolben.','Abgase werden ausgestoßen.'][i]}</span></div>`).join('');
+}
+$('typ').onclick=e=>{const b=e.target.closest('[data-m]');if(b){V.m=b.dataset.m;E.m=V.m;syncV();syncE();tab==='v'?(drawChartV(),infoV()):(drawChartE(),infoE())}};
+$('rpm').oninput=()=>{V.rpm=+$('rpm').value;syncV()};
+$('pause').onclick=()=>{V.paused=!V.paused;V.target=null;syncV()};
+$('next').onclick=()=>{V.paused=true;V.target=(Math.floor((V.target??V.phi)/90+1e-6)+1)*90;syncV()};
+const DEFS_V=`<div class="defs"><b>Viertaktmotor:</b> ein Verbrennungsmotor, dessen Arbeitsablauf aus vier Takten besteht: Ansaugen, Verdichten, Arbeitstakt, Ausstoßen. Während der vier Takte dreht sich die Kurbelwelle zweimal. Der Kraftstoff verbrennt im Zylinder selbst.</div>
+<div class="defs"><b>Bauteile:</b><ul><li><b>Zylinder und Kolben:</b> Der Kolben bewegt sich im Zylinder auf und ab. Kühlwasser um den Zylinder führt Wärme ab.</li><li><b>Einlass- und Auslassventil:</b> öffnen und schließen die Kanäle für Frischgas und Abgas. Die Nockenwelle steuert sie.</li><li><b>Pleuel und Kurbelwelle:</b> machen aus dem Auf und Ab des Kolbens eine Drehung.</li><li><b>Zündkerze</b> (Ottomotor): entzündet das Gemisch mit einem elektrischen Funken.</li><li><b>Einspritzdüse</b> (Dieselmotor): spritzt den Kraftstoff fein verteilt in die heiße Luft.</li></ul></div>
+<div class="defs"><b>OT und UT:</b> oberer und unterer Totpunkt – die Umkehrpunkte des Kolbens. Dort steht er kurz still.<br><b>Hub:</b> Strecke zwischen OT und UT (hier 8 cm).<br><b>Verdichten:</b> Wird ein Gas schnell zusammengedrückt, wird Arbeit an ihm verrichtet. Seine thermische Energie und seine Temperatur steigen.</div>
+<div class="defs"><b>Ottomotor und Dieselmotor im Vergleich:</b><ul><li>Der Ottomotor saugt ein Gemisch aus Luft und Benzin an. Eine Zündkerze zündet es (Fremdzündung).</li><li>Der Dieselmotor saugt nur Luft an und verdichtet sie viel stärker. Sie wird dabei so heiß, dass sich der eingespritzte Diesel von selbst entzündet (Selbstzündung).</li></ul></div>
+<div class="defs"><b>Erfinder:</b> Nikolaus August Otto baute 1876 den ersten funktionsfähigen Viertaktmotor. Rudolf Diesel entwickelte ab 1893 den nach ihm benannten Motor; 1897 lief er zuverlässig.</div>`;
+
+/* ======================= Energiefluss ======================= */
+const FLOW={
+ o:{b:[30,35,30,5],s:[18,40,34,8]},
+ d:{b:[40,30,25,5],s:[23,37,32,8]}};
+const FN=[['Bewegung','Antrieb des Autos','#2f9e44'],['Abgas','heiße Gase im Auspuff','#868e96'],['Kühlung','Kühlwasser und Kühler','#1c7ed6'],['Reibung, Abstrahlung','warme Bauteile','#f08c00']];
+const E={m:'o',sit:'b',t:0,pk:[]};
+const fl=()=>FLOW[E.m][E.sit];
+function drawSceneE(){
+ const sv=$('scene');sv.innerHTML='';
+ const N=sv.clientWidth>0&&sv.clientWidth<520,W=N?400:640,H=N?440:420;
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ el('rect',{x:0,y:0,width:W,height:H,fill:'#fbfaf7'},sv);
+ const f=fl(),x0=N?14:28,x1=N?50:90,x2=N?190:330,top=N?70:70,Hb=N?250:260,gap=N?14:14;
+ txt(sv,x0,N?24:28,`Chemische Energie im ${E.m==='o'?'Benzin':'Diesel'}: 100 %`,{'font-size':N?16:15,'font-weight':800,fill:'#1b1e2b'});
+ txt(sv,x0,N?44:48,'E',{'font-size':13,fill:'#868e96'}).innerHTML='E<tspan dy="3" font-size="10">chem</tspan><tspan dy="-3"> – im Kraftstoff gespeichert</tspan>';
+ // Kanister
+ el('rect',{x:x0,y:top,width:x1-x0,height:Hb,rx:5,fill:'#e8590c'},sv);
+ txt(sv,(x0+x1)/2,top+Hb/2,'Kraftstoff',{'text-anchor':'middle',fill:'#fff','font-size':12,'font-weight':800,transform:`rotate(-90 ${(x0+x1)/2} ${top+Hb/2})`,dy:4});
+ // Motorblock
+ const mx=N?118:200;
+ let sy=top,dy=top+Hb/2-(Hb+gap*3)/2;const mids=[];
+ f.forEach((v,i)=>{const h=Hb*v/100,c=FN[i][2],xm=(x1+x2)/2;
+  el('path',{d:`M${x1} ${sy} C${xm} ${sy} ${xm} ${dy} ${x2} ${dy} L${x2} ${dy+h} C${xm} ${dy+h} ${xm} ${sy+h} ${x1} ${sy+h}Z`,fill:c,opacity:.75},sv);
+  el('path',{d:`M${x2} ${dy} L${x2+12} ${dy+h/2} L${x2} ${dy+h}Z`,fill:c},sv);
+  mids.push(dy+h/2);sy+=h;dy+=h+gap});
+ // Pakete
+ E.pk.forEach(q=>el('rect',{x:q.x-3,y:q.y-3,width:6,height:6,rx:1.5,fill:q.c,opacity:q.o},sv));
+ // Motor in der Mitte
+ el('rect',{x:mx-34,y:top+Hb/2-34,width:68,height:68,rx:10,fill:'#fff',stroke:'#1b1e2b','stroke-width':2.5},sv);
+ txt(sv,mx,top+Hb/2-6,'Motor',{'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#1b1e2b'});
+ txt(sv,mx,top+Hb/2+12,E.m==='o'?'Otto':'Diesel',{'text-anchor':'middle','font-size':12,fill:'#495057'});
+ const lx=x2+(N?20:24);
+ f.forEach((v,i)=>{const y=mids[i];
+  txt(sv,lx,y-2,'',{'font-size':N?14:15,'font-weight':800,fill:i===0?'#2b8a3e':'#1b1e2b'}).innerHTML=`${FN[i][0]}: ${v} %`;
+  txt(sv,lx,y+15,FN[i][1],{'font-size':N?12:12.5,fill:'#495057'})});
+ // Klammer: Abwärme
+ const ya=mids[1]-14,yb=mids[3]+20;el('path',{d:`M${W-14} ${ya} h6 V${yb} h-6`,stroke:'#c92a2a',fill:'none','stroke-width':2},sv);
+ if(!N)txt(sv,W-24,(ya+yb)/2+4,`Abwärme: ${100-f[0]} %`,{'text-anchor':'end','font-size':13,'font-weight':800,fill:'#c92a2a'});
+ else txt(sv,lx,yb+26,`Abwärme zusammen: ${100-f[0]} %`,{'font-size':14,'font-weight':800,fill:'#c92a2a'});
+ txt(sv,x0,H-14,`Wirkungsgrad: ${f[0]} % · ${E.sit==='b'?'im günstigsten Betrieb':'im Stadtverkehr'}`,{'font-size':N?14:14,'font-weight':800,fill:'#2b8a3e'});
+}
+function stepE(dt){
+ E.t+=dt;const S=$('scene'),N=S.clientWidth>0&&S.clientWidth<520,x1=N?50:90,x2=N?190:330,top=70,Hb=N?250:260,gap=14,f=fl();
+ if(Math.random()<dt*14){let r=Math.random()*100,i=0,acc=0;for(;i<3;i++){acc+=f[i];if(r<acc)break}
+  let sy=top;for(let k=0;k<i;k++)sy+=Hb*f[k]/100;let dy=top+Hb/2-(Hb+gap*3)/2;for(let k=0;k<i;k++)dy+=Hb*f[k]/100+gap;
+  const h=Hb*f[i]/100,u=rnd(.2,.8);E.pk.push({i,a:0,y0:sy+h*u,y1:dy+h*u,x:x1,y:sy+h*u,c:'#e8590c',o:1})}
+ E.pk.forEach(q=>{q.a+=dt*.5;const t=q.a,xm=(x1+x2)/2;
+  const bt=1-t;q.x=bt*bt*bt*x1+3*bt*bt*t*xm+3*bt*t*t*xm+t*t*t*x2;q.y=bt*bt*bt*q.y0+3*bt*bt*t*q.y0+3*bt*t*t*q.y1+t*t*t*q.y1;
+  q.c=t<.3?'#e8590c':FN[q.i][2];if(t>1)q.dead=1});E.pk=E.pk.filter(q=>!q.dead);
+}
+function drawChartE(){
+ const sv=$('chart');sv.innerHTML='';
+ const cw=sv.clientWidth||640,N=cw<520,W=N?Math.max(300,Math.round(cw)):640,H=N?200:170;
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const rows=[['o','b','Ottomotor, günstig'],['d','b','Dieselmotor, günstig'],['o','s','Ottomotor, Stadt'],['d','s','Dieselmotor, Stadt']];
+ const L=N?10:170,R=W-(N?44:50),rh=N?44:34,sc=(R-L)/50;
+ for(let p=0;p<=50;p+=10){const x=L+p*sc;el('line',{x1:x,x2:x,y1:4,y2:4+rows.length*rh,stroke:'#ece6da'},sv);txt(sv,x,4+rows.length*rh+15,p+' %',{'text-anchor':'middle','font-size':11,fill:'#868e96'})}
+ rows.forEach(([m,s,n],i)=>{const v=FLOW[m][s][0],y=4+i*rh,sel=m===E.m&&s===E.sit,by=N?y+18:y+6,bh=N?18:20;
+  txt(sv,N?L:L-10,N?y+13:y+21,n,{'text-anchor':N?'start':'end','font-size':12.5,'font-weight':sel?800:500,fill:sel?'#1b1e2b':'#495057'});
+  el('rect',{x:L,y:by,width:v*sc,height:bh,rx:4,fill:sel?'#2f9e44':'#b2f2bb'},sv);txt(sv,L+v*sc+6,by+bh/2+4.5,`≈ ${v} %`,{'font-size':12,'font-weight':800,fill:'#1b1e2b'})});
+}
+function msgE(m,s){const f=FLOW[m][s];return `Von 100 % der chemischen Energie im ${m==='o'?'Benzin':'Diesel'} werden ${s==='b'?'im günstigsten Fall':'im Stadtverkehr'} nur etwa <b>${f[0]} %</b> zur Bewegung des Autos genutzt. Der größte Teil wird als Wärme über Abgas, Kühler und warme Bauteile an die Umgebung abgegeben. Zusammen ergibt sich wieder 100 %: <b>Die Energie bleibt erhalten</b>, wird aber zum großen Teil entwertet.`}
+function infoE(){
+ const f=fl();
+ $('hud').innerHTML=FN.map((n,i)=>`<div class="chip"><small>${n[0].split(',')[0]}</small><b>${f[i]} %</b></div>`).join('');
+ $('lb1').textContent=f[0]+' %';$('lb2').textContent=f[1]+' %';$('lb3').textContent=f[2]+' %';
+ $('live').innerHTML=`<b>Energiebilanz für 100 kJ Kraftstoffenergie:</b><br>100 kJ = ${f[0]} kJ + ${f[1]} kJ + ${f[2]} kJ + ${f[3]} kJ<br>(Bewegung + Abgas + Kühlung + Reibung)<br><b>Wirkungsgrad:</b> η = ${fr('nutzbare Energie','zugeführte Energie')} = ${fr(f[0]+' kJ','100 kJ')} = <b>${f[0]} %</b>`;
+ setStatus(msgE(E.m,E.sit),'good');
+ document.body.classList.toggle('live',narrowScreen()&&window.scrollY>250);
+}
+function syncE(){document.querySelectorAll('#sit button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===E.sit)))}
+$('sit').onclick=e=>{const b=e.target.closest('[data-s]');if(b){E.sit=b.dataset.s;E.pk=[];syncE();drawChartE();infoE()}};
+const DEFS_E=`<div class="defs"><b>Energieflussdiagramm eines Motors:</b> Die Breite der Pfeile zeigt, wie viel Energie in welche Richtung fließt. Die chemische Energie im Kraftstoff (E<sub>chem</sub>) wird beim Verbrennen zu thermischer Energie. Nur ein Teil davon wird zu mechanischer Energie (E<sub>mech</sub>), die das Auto antreibt.</div>
+<div class="defs"><b>Wirkungsgrad η:</b><br>η = ${fr('nutzbare Energie','zugeführte Energie')}<br>Dieselmotoren haben einen höheren Wirkungsgrad als Ottomotoren, weil sie die Luft stärker verdichten.</div>
+<div class="defs"><b>Abwärme:</b> Sie verlässt den Motor über die heißen Abgase im Auspuff, über das Kühlwasser und den Kühler sowie über warme Bauteile. Im Winter wird ein Teil davon zum Heizen des Innenraums genutzt.</div>`;
+$('defsV').innerHTML=DEFS_V;$('defsE').innerHTML=DEFS_E;
+
+/* ======================= Steuerung ======================= */
+let tab='v';
+const STAT={v:Object.values(MSG_V),e:['o','d'].flatMap(m=>['b','s'].map(s=>msgE(m,s)))};
+function fitStatus(){const st=$('status');st.style.minHeight='';const c=st.cloneNode(false);c.removeAttribute('id');c.style.cssText=`position:absolute;visibility:hidden;left:0;top:0;box-sizing:border-box;width:${st.offsetWidth}px;min-height:0`;st.parentNode.appendChild(c);let m=0;STAT[tab].forEach(t=>{c.innerHTML=t;m=Math.max(m,c.offsetHeight)});c.remove();st.style.minHeight=m+'px'}
+function updateTabs(){
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===tab)));
+ $('ctlV').hidden=tab!=='v';$('ctlE').hidden=tab!=='e';$('defsV').hidden=tab!=='v';$('defsE').hidden=tab!=='e';
+ $('ctitle').textContent=tab==='v'?'Druck im Zylinder während der vier Takte':'Wirkungsgrade im Vergleich';
+ $('csub').textContent=tab==='v'?'Der Punkt zeigt den aktuellen Druck.':'Richtwerte für Pkw-Motoren';
+ $('lb1l').textContent=tab==='v'?'Takt':'Bewegung';$('lb2l').textContent=tab==='v'?'Druck':'Abgas';$('lb3l').textContent=tab==='v'?'Temperatur':'Kühlung';
+ requestAnimationFrame(fitStatus);
+ if(tab==='v'){drawChartV();infoV()}else{drawChartE();infoE()}
+}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;updateTabs()};
+$('lview').onclick=()=>document.querySelector('.scene-wrap').scrollIntoView({behavior:'smooth',block:'start'});
+let last=performance.now(),lt=0;
+function loop(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(tab==='v'){stepV(dt);drawSceneV();if(now-lt>120){lt=now;drawChartV();infoV()}}
+ else{stepE(dt);drawSceneE();if(now-lt>300){lt=now;infoE()}}
+ requestAnimationFrame(loop);
+}
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{tab==='v'?drawChartV():drawChartE();fitStatus()},120)});
+
+/* ---------- Forschungsaufträge ---------- */
+const go=fn=>{if(narrowScreen())toScene();else $('lab').scrollIntoView({behavior:'smooth'});setTimeout(fn,350)};
+const setV=o=>{tab='v';Object.assign(V,o);E.m=V.m;V.target=null;syncV();syncE();updateTabs();go(()=>{})};
+const setE=o=>{tab='e';Object.assign(E,o);V.m=E.m;E.pk=[];syncV();syncE();updateTabs();go(()=>{})};
+const MS=[
+ {t:'Der wichtigste Takt',txt:'Beobachte den Ottomotor und achte darauf, wann der Kolben angetrieben wird.',q:'In welchem Takt verrichtet der Motor Arbeit?',type:'choice',opts:['1. Takt – Ansaugen','2. Takt – Verdichten','3. Takt – Arbeitstakt','4. Takt – Ausstoßen'],ok:2,run:()=>setV({m:'o',paused:false,rpm:20}),
+  why:'Nur im Arbeitstakt schieben die heißen Verbrennungsgase den Kolben. In den anderen drei Takten dreht das Schwungrad die Kurbelwelle mit seiner Bewegungsenergie weiter.'},
+ {t:'Umdrehungen zählen',txt:'Beobachte die Anzeige „Umdrehung“ während eines ganzen Arbeitsablaufs.',q:'Wie oft dreht sich die Kurbelwelle während der vier Takte?',type:'num',ans:2,tol:0,unit:'Umdrehungen',run:()=>setV({m:'o',paused:false,rpm:15,phi:0}),
+  why:'Jeder Takt entspricht einer halben Umdrehung. Für vier Takte dreht sich die Kurbelwelle also zweimal.'},
+ {t:'Ventile im Verdichtungstakt',txt:'Gehe mit „Nächster Schritt“ in den 2. Takt und betrachte die Ventile.',q:'Wie stehen die Ventile beim Verdichten?',type:'choice',opts:['Beide sind offen.','Nur das Einlassventil ist offen.','Beide sind geschlossen.'],ok:2,run:()=>setV({m:'d',paused:true,phi:270}),
+  why:'Beim Verdichten müssen beide Ventile geschlossen sein, sonst würde das Gas entweichen und der Druck könnte nicht steigen.'},
+ {t:'Was wird angesaugt?',txt:'Vergleiche den 1. Takt beim Otto- und beim Dieselmotor.',q:'Was saugt der Dieselmotor an?',type:'choice',opts:['ein Gemisch aus Luft und Diesel','nur Luft','nur Diesel'],ok:1,run:()=>setV({m:'d',paused:false,rpm:15,phi:20}),
+  why:'Der Dieselmotor saugt nur Luft an. Der Kraftstoff wird erst am Ende des Verdichtens direkt in den Zylinder gespritzt. Der Ottomotor saugt dagegen ein Gemisch aus Luft und Benzin an.'},
+ {t:'Zündung ohne Funken',txt:'Der Dieselmotor hat keine Zündkerze. Beobachte die Temperatur am Ende des 2. Takts.',q:'Warum entzündet sich der Diesel von selbst?',type:'choice',opts:['Weil die Luft durch das starke Verdichten sehr heiß geworden ist.','Weil der Diesel vorher erhitzt wird.','Weil das Abgas ihn anzündet.'],ok:0,run:()=>setV({m:'d',paused:true,phi:350}),
+  why:'Beim schnellen Verdichten wird an der Luft Arbeit verrichtet, ihre thermische Energie steigt stark. Die Luft wird mehrere hundert Grad Celsius heiß – heißer als die Zündtemperatur von Diesel.'},
+ {t:'Druck ablesen',txt:'Wähle den Dieselmotor und lies im Diagramm oder in der Erklärung ab, welcher Druck am Ende des Verdichtens herrscht.',q:'Wie groß ist der Druck am Ende des Verdichtens ungefähr?',type:'num',ans:60,tol:5,unit:'bar',run:()=>setV({m:'d',paused:true,phi:355}),
+  why:'Im Modell etwa 60 bar – das Sechzigfache des Luftdrucks. Beim Ottomotor sind es nur etwa 18 bar, weil er schwächer verdichtet.'},
+ {t:'Der Weg des Kolbens',txt:'Der Kolben eines Motors hat einen Hub von 9 cm.',q:'Welchen Weg legt der Kolben während der vier Takte insgesamt zurück?',type:'num',ans:36,tol:.1,unit:'cm',run:()=>setV({m:'o',paused:false,rpm:10}),
+  why:'In jedem Takt bewegt sich der Kolben einmal von einem Totpunkt zum anderen: 4 · 9 cm = 36 cm.'},
+ {t:'Arbeitstakte pro Minute',txt:'Ein Ein-Zylinder-Motor dreht sich mit 2400 Umdrehungen pro Minute.',q:'Wie viele Arbeitstakte macht er pro Minute?',type:'num',ans:1200,tol:0,unit:'',run:()=>setV({m:'o',paused:false,rpm:60}),
+  why:`Ein Arbeitstakt kommt auf zwei Umdrehungen: ${fr('2400','2')} = 1200 Arbeitstakte pro Minute. Damit der Motor gleichmäßig läuft, haben Autos meist vier oder mehr Zylinder.`},
+ {t:'Energie aus dem Tank',txt:'Ein Dieselmotor hat im günstigsten Betrieb einen Wirkungsgrad von 40 %. Aus dem Kraftstoff werden ihm 500 kJ Energie zugeführt.',q:'Wie viel Energie wird zur Bewegung genutzt?',type:'num',ans:200,tol:.5,unit:'kJ',run:()=>setE({m:'d',sit:'b'}),
+  why:'40 % von 500 kJ: 0,4 · 500 kJ = 200 kJ. Die übrigen 300 kJ werden als Wärme an die Umgebung abgegeben.'},
+ {t:'Wohin mit der Wärme?',txt:'Betrachte das Energieflussdiagramm des Ottomotors.',q:'Auf welchem Weg verlässt die meiste Abwärme den Motor?',type:'choice',opts:['über die heißen Abgase','über die Reifen','über das Licht der Scheinwerfer'],ok:0,run:()=>setE({m:'o',sit:'b'}),
+  why:'Über die heißen Abgase im Auspuff geht der größte Teil der Abwärme verloren, gefolgt vom Kühlwasser, das die Wärme über den Kühler abgibt.'},
+ {t:'Stadtverkehr',txt:'Vergleiche den Wirkungsgrad des Ottomotors im günstigsten Betrieb und im Stadtverkehr.',q:'Um wie viele Prozentpunkte ist er im Stadtverkehr kleiner?',type:'num',ans:12,tol:0,unit:'Prozentpunkte',run:()=>setE({m:'o',sit:'s'}),
+  why:'30 % − 18 % = 12 Prozentpunkte. Bei wenig Last, im Leerlauf und mit kaltem Motor wird ein noch kleinerer Teil der Energie genutzt.'},
+ {t:'Otto oder Diesel?',txt:'Vergleiche die beiden Motoren im Druckdiagramm und im Energieflussdiagramm.',q:'Welche Aussage stimmt?',type:'choice',opts:['Der Ottomotor verdichtet stärker und hat den höheren Wirkungsgrad.','Der Dieselmotor verdichtet stärker und hat den höheren Wirkungsgrad.','Beide verdichten gleich stark.'],ok:1,run:()=>setV({m:'d',paused:false,rpm:20}),
+  why:'Der Dieselmotor verdichtet die Luft etwa doppelt so stark. Dadurch nutzt er die Energie des Kraftstoffs besser: etwa 40 % statt 30 % im günstigsten Betrieb.'}
+];
+const solved=new Set();
+$('mgrid').innerHTML=MS.map((m,i)=>`<article class="mission" id="m${i}"><span class="num">Auftrag ${i+1}</span><h3>${m.t}</h3><p>${m.txt}</p><p class="q">${m.q}</p>
+ ${m.type==='choice'?`<div class="opts">${m.opts.map((o,j)=>`<label><input type="radio" name="r${i}" value="${j}">${o}</label>`).join('')}</div>`:`<div class="ans"><input id="a${i}" inputmode="decimal" aria-label="Antwort"><span>${m.unit}</span></div>`}
+ <div class="btns" style="margin-top:0"><button class="btn" data-check="${i}">Prüfen</button><button class="btn go" data-try="${i}">Im Labor ausprobieren</button></div>
+ <div class="fb" id="f${i}" aria-live="polite"></div></article>`).join('');
+$('mgrid').onclick=e=>{
+ const c=e.target.dataset.check,t=e.target.dataset.try;
+ if(c!==undefined){const i=+c,m=MS[i];let ok=false,given=false;
+  if(m.type==='choice'){const r=document.querySelector(`input[name=r${i}]:checked`);given=!!r;ok=r&&+r.value===m.ok}
+  else{const v=parse($('a'+i).value);given=!isNaN(v);ok=given&&Math.abs(v-m.ans)<=m.tol}
+  const f=$('f'+i);
+  if(!given){f.className='fb no';f.textContent='Gib zuerst eine Antwort ein.';return}
+  f.className='fb '+(ok?'ok':'no');f.innerHTML=ok?'Richtig! '+m.why:'Noch nicht. Probiere es im Labor aus und schau genau hin.';
+  if(ok){solved.add(i);$('m'+i).classList.add('done')}progress();
+ }
+ if(t!==undefined)MS[+t].run();
+};
+function progress(){$('progress').innerHTML=MS.map((_,i)=>`<i class="${solved.has(i)?'on':''}" title="Auftrag ${i+1}"></i>`).join('')+` ${solved.size} / ${MS.length}`}
+
+progress();syncV();syncE();updateTabs();requestAnimationFrame(loop);
+window.__V=V;window.__gas=gas;
+})();
+</script>
+</body>
+</html>
