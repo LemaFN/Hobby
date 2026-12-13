@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smartphone Thermal & Overheating Simulation</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  body {
+    background-color: #121417;
+    color: #e4e6eb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .container {
+    background-color: #1c1f24;
+    border-radius: 20px;
+    padding: 20px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    border: 1px solid #2c313a;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .header h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  .model-select {
+    background: #282c34;
+    color: #fff;
+    border: 1px solid #3e4451;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .canvas-wrapper {
+    background: #eef2f6;
+    border-radius: 16px;
+    position: relative;
+    height: 270px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: #16181d;
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    text-align: center;
+    border: 1px solid #262a32;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    color: #9aa0a6;
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .control-group {
+    margin-bottom: 14px;
+  }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    color: #cbd5e1;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #60a5fa;
+    cursor: pointer;
+  }
+  .toggles {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .toggle-btn {
+    flex: 1;
+    min-width: 130px;
+    background: #262a32;
+    border: 1px solid #383e4a;
+    color: #cbd5e1;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .toggle-btn.active {
+    background: #1e3a8a;
+    border-color: #3b82f6;
+    color: #fff;
+  }
+  .toggle-btn.charge-active {
+    background: #78350f;
+    border-color: #f59e0b;
+    color: #fff;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+  }
+  .btn {
+    flex: 1;
+    padding: 11px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-cool {
+    background: #0284c7;
+    color: #fff;
+  }
+  .btn-cool:hover {
+    background: #0369a1;
+  }
+  .btn-reset {
+    background: #333842;
+    color: #e4e6eb;
+  }
+  .btn-reset:hover {
+    background: #424854;
+  }
+  .badge {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #ef4444;
+    color: white;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h2>Thermal Simulation</h2>
+    <select id="modelSelect" class="model-select">
+      <option value="note">Note Pro (Stylus • 87°C)</option>
+      <option value="flagship">Ultra Flagship (92°C)</option>
+      <option value="gaming">Gaming Phone (Lüfter • 96°C)</option>
+      <option value="retro">Retro Flip (78°C)</option>
+    </select>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas id="simCanvas" width="440" height="270"></canvas>
+  </div>
+
+  <div class="stats-grid">
+    <div>
+      <div class="stat-label">Core temp</div>
+      <div class="stat-value" id="tempDisplay">24.0 °C</div>
+    </div>
+    <div>
+      <div class="stat-label">Threshold</div>
+      <div class="stat-value" id="threshDisplay" style="color:#f87171;">87.0 °C</div>
+    </div>
+    <div>
+      <div class="stat-label">Battery state</div>
+      <div class="stat-value" id="stateDisplay" style="color:#4ade80;">Normal</div>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <div class="control-header">
+      <span>CPU load <span id="throttleBadge" class="badge">THROTTLED</span></span>
+      <strong id="cpuVal">35%</strong>
+    </div>
+    <input type="range" id="cpuSlider" min="0" max="100" value="35">
+  </div>
+
+  <div class="control-group">
+    <div class="control-header">
+      <span>Umgebungstemperatur</span>
+      <strong id="ambVal">22 °C</strong>
+    </div>
+    <input type="range" id="ambSlider" min="-5" max="45" value="22">
+  </div>
+
+  <div class="toggles">
+    <button id="throttleToggle" class="toggle-btn active">⚡ Thermal Throttling: AN</button>
+    <button id="chargeToggle" class="toggle-btn">🔌 120W Schnellladen: AUS</button>
+  </div>
+
+  <div class="actions">
+    <button id="coolBtn" class="btn btn-cool">❄️ Kühlen (Halten)</button>
+    <button id="resetBtn" class="btn btn-reset">↻ Reset device</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+
+const models = {
+  note:     { name: 'Note Pro',      threshold: 87, stylus: true,  coolingFactor: 0.055, bodyColor: '#2d3748' },
+  flagship: { name: 'Ultra Flagship',threshold: 92, stylus: false, coolingFactor: 0.065, bodyColor: '#1a202c' },
+  gaming:   { name: 'Gaming Phone',  threshold: 96, stylus: false, coolingFactor: 0.080, bodyColor: '#111827' },
+  retro:    { name: 'Retro Flip',    threshold: 78, stylus: false, coolingFactor: 0.042, bodyColor: '#4a5568' }
+};
+
+let currentModel = models.note;
+let ambientTemp = 22.0;
+let coreTemp = 24.0;
+let targetCpuLoad = 35;
+let effectiveCpuLoad = 35;
+let throttlingEnabled = true;
+let fastCharging = false;
+let isCooling = false;
+let exploded = false;
+let swellFactor = 0;
+
+let particles = [];
+let iceParticles = [];
+let shakeTime = 0;
+
+const cpuSlider = document.getElementById('cpuSlider');
+const ambSlider = document.getElementById('ambSlider');
+const cpuVal = document.getElementById('cpuVal');
+const ambVal = document.getElementById('ambVal');
+const tempDisplay = document.getElementById('tempDisplay');
+const threshDisplay = document.getElementById('threshDisplay');
+const stateDisplay = document.getElementById('stateDisplay');
+const throttleBadge = document.getElementById('throttleBadge');
+const throttleToggle = document.getElementById('throttleToggle');
+const chargeToggle = document.getElementById('chargeToggle');
+const coolBtn = document.getElementById('coolBtn');
+const resetBtn = document.getElementById('resetBtn');
+const modelSelect = document.getElementById('modelSelect');
+
+modelSelect.addEventListener('change', (e) => {
+  currentModel = models[e.target.value];
+  threshDisplay.textContent = currentModel.threshold.toFixed(1) + ' °C';
+  resetDevice();
+});
+
+cpuSlider.addEventListener('input', (e) => {
+  targetCpuLoad = parseInt(e.target.value, 10);
+});
+
+ambSlider.addEventListener('input', (e) => {
+  ambientTemp = parseInt(e.target.value, 10);
+  ambVal.textContent = ambientTemp + ' °C';
+});
+
+throttleToggle.addEventListener('click', () => {
+  throttlingEnabled = !throttlingEnabled;
+  throttleToggle.classList.toggle('active', throttlingEnabled);
+  throttleToggle.textContent = `⚡ Thermal Throttling: ${throttlingEnabled ? 'AN' : 'AUS'}`;
+});
+
+chargeToggle.addEventListener('click', () => {
+  fastCharging = !fastCharging;
+  chargeToggle.classList.toggle('charge-active', fastCharging);
+  chargeToggle.textContent = `🔌 120W Schnellladen: ${fastCharging ? 'AN' : 'AUS'}`;
+});
+
+coolBtn.addEventListener('mousedown', () => isCooling = true);
+coolBtn.addEventListener('mouseup', () => isCooling = false);
+coolBtn.addEventListener('mouseleave', () => isCooling = false);
+coolBtn.addEventListener('touchstart', (e) => { e.preventDefault(); isCooling = true; });
+coolBtn.addEventListener('touchend', () => isCooling = false);
+
+resetBtn.addEventListener('click', resetDevice);
+
+function resetDevice() {
+  exploded = false;
+  coreTemp = Math.max(ambientTemp + 2, 24);
+  swellFactor = 0;
+  particles = [];
+  iceParticles = [];
+  shakeTime = 0;
+  updateUI();
+}
+
+function spawnSmoke(x, y, isSpark) {
+  particles.push({
+    x: x + (Math.random() - 0.5) * 60,
+    y: y + (Math.random() - 0.5) * 80,
+    vx: (Math.random() - 0.5) * (isSpark ? 5 : 1.2),
+    vy: isSpark ? (Math.random() - 0.8) * 5 : -1.5 - Math.random() * 1.5,
+    size: isSpark ? 2.5 : 8 + Math.random() * 10,
+    alpha: 1,
+    isSpark
+  });
+}
+
+function spawnIce(x, y) {
+  iceParticles.push({
+    x: x + (Math.random() - 0.5) * 110,
+    y: y + (Math.random() - 0.5) * 180,
+    vy: 1 + Math.random() * 1.5,
+    alpha: 1
+  });
+}
+
+function spawnExplosion(x, y) {
+  for (let i = 0; i < 90; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 2 + Math.random() * 9;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: 4 + Math.random() * 12,
+      alpha: 1,
+      isSpark: i % 2 === 0,
+      isExplosion: true
+    });
+  }
+}
+
+function updatePhysics(dt) {
+  if (exploded) return;
+
+  // Thermal Throttling Logik
+  let isThrottled = false;
+  if (throttlingEnabled && coreTemp > 68) {
+    const over = coreTemp - 68;
+    const maxAllowed = Math.max(25, 100 - over * 3.2);
+    if (targetCpuLoad > maxAllowed) {
+      effectiveCpuLoad = Math.round(maxAllowed);
+      isThrottled = true;
+    } else {
+      effectiveCpuLoad = targetCpuLoad;
+    }
+  } else {
+    effectiveCpuLoad = targetCpuLoad;
+  }
+
+  throttleBadge.style.display = isThrottled ? 'inline-block' : 'none';
+  cpuVal.textContent = isThrottled ? `${effectiveCpuLoad}% (Ziel: ${targetCpuLoad}%)` : `${effectiveCpuLoad}%`;
+
+  // Thermisches Gleichgewicht berechnen (Newtonsches Abkühlungsgesetz + Wärmeleistung)
+  // Bei 0% Last strebt Temp -> ambientTemp + 2°C
+  // Bei 100% Last entsteht erhebliche Abwärme (ca. +68°C über Umgebung)
+  const cpuHeatGeneration = Math.pow(effectiveCpuLoad / 100, 1.35) * 70;
+  const chargeHeat = fastCharging ? 16 : 0;
+  const equilibriumTemp = ambientTemp + 2 + cpuHeatGeneration + chargeHeat;
+
+  let coolingRate = currentModel.coolingFactor;
+  let targetT = equilibriumTemp;
+
+  if (isCooling) {
+    targetT = Math.min(targetT, 12);
+    coolingRate *= 4.5;
+    if (Math.random() < 0.6) spawnIce(185, 135);
+  }
+
+  // Exponentielle Annäherung an Gleichgewichtstemperatur
+  coreTemp += (targetT - coreTemp) * coolingRate * dt * 10;
+
+  // Aufblähen kurz vor Threshold (ab Threshold - 14°C)
+  const warnStart = currentModel.threshold - 14;
+  if (coreTemp > warnStart) {
+    swellFactor = Math.min(1, (coreTemp - warnStart) / 14);
+    if (Math.random() < swellFactor * 0.45) spawnSmoke(185, 135, false);
+    if (swellFactor > 0.55 && Math.random() < 0.35) spawnSmoke(185, 135, true);
+  } else {
+    swellFactor = Math.max(0, swellFactor - dt * 0.5);
+  }
+
+  if (coreTemp >= currentModel.threshold) {
+    coreTemp = currentModel.threshold;
+    exploded = true;
+    shakeTime = 25;
+    spawnExplosion(185, 135);
+  }
+
+  updateUI();
+}
+
+function updateUI() {
+  tempDisplay.textContent = coreTemp.toFixed(1) + ' °C';
+  const ratio = coreTemp / currentModel.threshold;
+
+  if (exploded) {
+    stateDisplay.textContent = 'EXPLODED';
+    stateDisplay.style.color = '#ef4444';
+    tempDisplay.style.color = '#ef4444';
+  } else if (ratio > 0.85) {
+    stateDisplay.textContent = 'CRITICAL (Swelling)';
+    stateDisplay.style.color = '#f97316';
+    tempDisplay.style.color = '#f97316';
+  } else if (ratio > 0.68) {
+    stateDisplay.textContent = 'Warm';
+    stateDisplay.style.color = '#facc15';
+    tempDisplay.style.color = '#facc15';
+  } else {
+    stateDisplay.textContent = isCooling ? 'Cooling' : 'Normal';
+    stateDisplay.style.color = isCooling ? '#38bdf8' : '#4ade80';
+    tempDisplay.style.color = '#e4e6eb';
+  }
+}
+
+function drawPhone() {
+  ctx.save();
+  if (shakeTime > 0) {
+    ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
+    shakeTime--;
+  }
+
+  const px = 135;
+  const py = 28;
+  const pw = 100;
+  const ph = 210;
+
+  if (!exploded) {
+    // Aufbläh-Effekt (Akku drückt Gehäuse nach außen)
+    const bulge = swellFactor * 14;
+
+    // Gehäuse
+    ctx.fillStyle = currentModel.bodyColor;
+    ctx.beginPath();
+    ctx.moveTo(px + 14, py);
+    ctx.lineTo(px + pw - 14, py);
+    ctx.quadraticCurveTo(px + pw, py, px + pw, py + 14);
+    ctx.quadraticCurveTo(px + pw + bulge, py + ph / 2, px + pw, py + ph - 14);
+    ctx.quadraticCurveTo(px + pw, py + ph, px + pw - 14, py + ph);
+    ctx.lineTo(px + 14, py + ph);
+    ctx.quadraticCurveTo(px, py + ph, px, py + ph - 14);
+    ctx.quadraticCurveTo(px - bulge, py + ph / 2, px, py + 14);
+    ctx.quadraticCurveTo(px, py, px + 14, py);
+    ctx.fill();
+
+    // Display
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(px + 8, py + 18, pw - 16, ph - 36);
+
+    // Deko-Wellen auf Screen
+    const grad = ctx.createLinearGradient(px + 15, py + 60, px + 85, py + 170);
+    grad.addColorStop(0, swellFactor > 0.4 ? '#ef4444' : '#3b82f6');
+    grad.addColorStop(1, '#a855f7');
+    ctx.fillStyle = grad;
+    ctx.globalAlpha = 0.75;
+    ctx.fillRect(px + 20, py + 65, pw - 40, 95);
+    ctx.globalAlpha = 1;
+
+    // Temperatur auf Screen
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(coreTemp.toFixed(1) + '°C', px + pw / 2, py + 45);
+
+    // Homebutton & Lautsprecher
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(px + pw / 2 - 12, py + ph - 13, 24, 7);
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(px + pw / 2 - 14, py + 8, 28, 3);
+
+    // Stylus (nur beim Note-Modell)
+    if (currentModel.stylus) {
+      ctx.fillStyle = '#3b82f6';
+      ctx.fillRect(px + pw + 18 + bulge * 0.6, py + 24, 7, 175);
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(px + pw + 18 + bulge * 0.6, py + 199);
+      ctx.lineTo(px + pw + 25 + bulge * 0.6, py + 199);
+      ctx.lineTo(px + pw + 21.5 + bulge * 0.6, py + 210);
+      ctx.fill();
+    }
+
+    // Eis-Overlay beim Kühlen
+    if (isCooling) {
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(px - 2, py - 2, pw + 4, ph + 4);
+    }
+  } else {
+    // Zerstörtes Gerät
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(px + 10, py + 30, 80, 170);
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(px + 50, py + 125, 36, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('BOOM!', px + 50, py + 130);
+  }
+
+  ctx.restore();
+}
+
+function drawThermometer() {
+  const tx = 355;
+  const topY = 42;
+  const botY = 225;
+  const height = botY - topY;
+
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Temp', tx, 24);
+
+  // Skala 0°C bis 105°C
+  const minT = 0;
+  const maxT = 105;
+  const tempToY = (t) => botY - ((Math.max(minT, Math.min(maxT, t)) - minT) / (maxT - minT)) * height;
+
+  // Röhre
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(tx - 5, topY, 10, height);
+
+  // Füllung
+  const fillY = tempToY(coreTemp);
+  ctx.fillStyle = coreTemp > currentModel.threshold - 12 ? '#ef4444' : (coreTemp > 55 ? '#f59e0b' : '#2563eb');
+  ctx.fillRect(tx - 5, fillY, 10, botY - fillY);
+
+  // Kugel unten
+  ctx.beginPath();
+  ctx.arc(tx, botY + 6, 11, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Skalenstriche
+  ctx.fillStyle = '#475569';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'right';
+  [100, 50, 20].forEach(val => {
+    const y = tempToY(val);
+    ctx.fillText(val + '° -', tx - 10, y + 4);
+  });
+
+  // Threshold Linie
+  const threshY = tempToY(currentModel.threshold);
+  ctx.strokeStyle = '#ef4444';
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(tx + 10, threshY);
+  ctx.lineTo(tx + 34, threshY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#dc2626';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(currentModel.threshold + '°C', tx + 37, threshY + 4);
+}
+
+function drawParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.alpha -= p.isExplosion ? 0.018 : 0.015;
+    if (p.alpha <= 0) {
+      particles.splice(i, 1);
+      continue;
+    }
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.isSpark ? '#f97316' : '#64748b';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (let i = iceParticles.length - 1; i >= 0; i--) {
+    const ice = iceParticles[i];
+    ice.y += ice.vy;
+    ice.alpha -= 0.025;
+    if (ice.alpha <= 0) {
+      iceParticles.splice(i, 1);
+      continue;
+    }
+    ctx.globalAlpha = ice.alpha;
+    ctx.fillStyle = '#0284c7';
+    ctx.font = '14px sans-serif';
+    ctx.fillText('❄️', ice.x, ice.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  updatePhysics(dt);
+  drawPhone();
+  drawThermometer();
+  drawParticles();
+
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
